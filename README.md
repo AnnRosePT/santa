@@ -16,7 +16,7 @@ Vercel's serverless filesystem is temporary, so this app uses PostgreSQL on Verc
 
 1. Push this repo to GitHub.
 2. Go to https://vercel.com/new and import your GitHub repository.
-3. Click **Deploy** (Vercel detects `vercel.json` and `api/index.py` automatically).
+3. Click **Deploy** (Vercel detects Flask from `app.py` automatically).
 4. In your Vercel project, open **Storage** -> connect a free **Neon Postgres** (or **Supabase**) database. This adds `DATABASE_URL` / `POSTGRES_URL` automatically.
 5. (Recommended) In **Settings -> Environment Variables**, add:
    - `SECRET_KEY` — any long random string (for session cookies)
