@@ -1,0 +1,71 @@
+{% extends "base.html" %}{% block content %}
+{% macro token() %}<input type="hidden" name="csrf" value="{{ session.csrf }}">{% endmacro %}
+<h1 class="small">{{ group.name }}</h1>
+<p class="lead center">Code <b>{{ group.code }}</b>{% if group.gift_date %} · Gift day {{ group.gift_date }}{% endif %}</p>
+
+{% if user and friend %}
+<section class="card center">
+  <h2>Hi {{ user.name }}, your secret friend is ready</h2>
+  <button type="button" class="btn red" id="reveal">🎁 Open my gift box</button>
+  <div id="secret" hidden>
+    <p class="friend">{{ friend.name }}</p>
+    <p>{% if friend.wish %}Their wishlist: {{ friend.wish }}{% else %}No wishlist yet. Check back later.{% endif %}</p>
+    <p>Buy a gift up to <b>₹{{ budget }}</b>. Don't tell anyone! 🤫</p>
+  </div>
+</section>
+{% endif %}
+
+{% if user %}
+<section class="card">
+  <h2>My wishlist</h2>
+  <form method="post" action="{{ url_for('wish', code=group.code) }}">{{ token() }}
+    <textarea name="wish" maxlength="200" rows="3" placeholder="Chocolates, keychain, a book...">{{ user.wish }}</textarea>
+    <button class="btn red">Save wishlist</button>
+  </form>
+  <form method="post" action="{{ url_for('logout', code=group.code) }}">{{ token() }}<button class="link">Log out ({{ user.name }})</button></form>
+</section>
+{% else %}
+<div class="cols">
+  {% if not group.drawn %}
+  <section class="card">
+    <h2>New here? Join</h2>
+    <form method="post" action="{{ url_for('join', code=group.code) }}">{{ token() }}
+      <label>Your name<input name="name" maxlength="30" required></label>
+      <label>Make a PIN (4 to 8 digits)<input type="password" name="pin" inputmode="numeric" pattern="[0-9]{4,8}" required></label>
+      <button class="btn red">Join group</button>
+    </form>
+  </section>
+  {% endif %}
+  <section class="card">
+    <h2>Already joined? Log in</h2>
+    <form method="post" action="{{ url_for('login', code=group.code) }}">{{ token() }}
+      <label>Your name<input name="name" required></label>
+      <label>Your PIN<input type="password" name="pin" inputmode="numeric" required></label>
+      <button class="btn red">Log in</button>
+    </form>
+  </section>
+</div>
+{% endif %}
+
+<section class="card">
+  <h2>Friends ({{ members|length }})</h2>
+  <ul>
+  {% for m in members %}
+    <li><span>{{ m.name }}{% if m.is_host %} ⭐{% endif %}</span>
+    {% if user and user.is_host and not m.is_host and not group.drawn %}
+      <form method="post" action="{{ url_for('remove', code=group.code, mid=m.id) }}">{{ token() }}<button class="link">Remove</button></form>
+    {% endif %}</li>
+  {% endfor %}
+  </ul>
+  {% if not group.drawn %}
+    <label>Invite link<input id="invite" value="{{ invite }}" readonly></label>
+    <button type="button" class="btn red" id="copy">Copy invite link</button>
+    {% if user and user.is_host %}
+      <form method="post" action="{{ url_for('draw', code=group.code) }}" data-confirm="Draw names now? No one can join after this.">{{ token() }}
+        <button class="btn green" {% if members|length < 3 %}disabled{% endif %}>Draw secret names</button>
+      </form>
+      {% if members|length < 3 %}<p>Need at least 3 friends.</p>{% endif %}
+    {% else %}<p>Waiting for the organiser (⭐) to draw names.</p>{% endif %}
+  {% else %}<p>Names are drawn. Everyone can log in to see their own friend.</p>{% endif %}
+</section>
+{% endblock %}

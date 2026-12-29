@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block content %}
+<section class="card">
+  <h2>Almost ready! Connect a database</h2>
+  <p>This app is running on Vercel, where local SQLite files are temporary and get wiped between visits.</p>
+  <p>To keep your friends' groups and Secret Santa matches safe:</p>
+  <ol class="setup-list">
+    <li>Open your project in the <b>Vercel Dashboard</b>.</li>
+    <li>Go to the <b>Storage</b> tab and connect a free <b>Neon Postgres</b> or <b>Supabase</b> database.</li>
+    <li>Confirm <code>DATABASE_URL</code> or <code>POSTGRES_URL</code> is added to your Environment Variables.</li>
+    <li>Click <b>Redeploy</b>.</li>
+  </ol>
+  <p>Optional: add a random <code>SECRET_KEY</code> environment variable in Settings &rarr; Environment Variables.</p>
+</section>
+{% endblock %}

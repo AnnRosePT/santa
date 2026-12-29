@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block content %}
+<section class="hero">
+  <div>
+    <h1>Secret Santa</h1>
+    <p class="lead">Add your friends, draw names, and keep it a surprise. Each gift is up to <b>₹{{ budget }}</b>.</p>
+    <a class="btn" href="#create">Create a group</a>
+    <form class="inline" method="post" action="{{ url_for('find') }}">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      <input name="code" placeholder="Invite code" maxlength="6" required>
+      <button class="btn ghost">Join</button>
+    </form>
+  </div>
+  <img src="{{ url_for('static', filename='santa.svg') }}" alt="Santa">
+</section>
+<section class="card" id="create">
+  <h2>Start your group</h2>
+  <form method="post" action="{{ url_for('create') }}">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <label>Group name<input name="group" maxlength="40" required placeholder="CSE Besties"></label>
+    <label>Gift exchange date (optional)<input type="date" name="gift_date"></label>
+    <label>Your name<input name="name" maxlength="30" required></label>
+    <label>Your secret PIN (4 to 8 digits)<input type="password" name="pin" inputmode="numeric" pattern="[0-9]{4,8}" required></label>
+    <button class="btn red">Create group</button>
+  </form>
+</section>
+{% endblock %}
